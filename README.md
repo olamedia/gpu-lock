@@ -157,14 +157,10 @@ The tests use a temporary lock path and fixed measurements, so they don't touch 
 python3 -m unittest test_server -v
 ```
 
-## Upgrading from 1.x
-
-Version 1 granted one lock for the whole machine. A session that still runs a version 1 server holds `~/.gpu.lock` for its whole run and ignores slots, so restart every open session after updating. `~/.gpu.lock.holder.json` is no longer written. A plain `flock ~/.gpu.lock …` command no longer excludes running jobs; it delays new grants while it holds the file.
-
 ## Troubleshooting
 
 - **A slot seems stuck.** `status` shows the grants with their expiry. A slot frees itself at expiry or when its session ends.
 - **A request never fits.** `available_at: null` means memory used outside the lock leaves too little even after every grant ends. `status` shows what each pool can grant now.
 - **`acquire` fails with "cannot measure VRAM with nvidia-smi".** The driver or `nvidia-smi` didn't answer within 5 s. Nothing is granted until it does.
 - **A queue place keeps getting lost.** The agent is calling `acquire` without `ticket`, with larger amounts, or waiting more than 60 s between calls.
-- **The tools don't show up, or show the old arguments.** The session was started before the server was registered or updated. Restart it.
+- **The tools don't show up.** The session was started before the server was registered. Restart it.
